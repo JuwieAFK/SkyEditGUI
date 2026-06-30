@@ -1,0 +1,73 @@
+# SkyEditGUI / Visual Basic .NET / Visual Studio
+
+# Visual Studio workspace/user state
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Aa][Rr][Mm]/
+[Aa][Rr][Mm]64/
+
+# VB.NET / .NET generated files
+*.pdb
+*.cache
+*.ilk
+*.log
+*.tlog
+*.lastbuildstate
+*.unsuccessfulbuild
+*.manifest
+*.application
+*.appref-ms
+*.deploy
+*.publishsettings
+
+# NuGet packages
+packages/
+*.nupkg
+.nuget/
+
+# Test results / coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Resharper / Rider / JetBrains
+_ReSharper*/
+*.DotSettings.user
+.idea/
+
+# VS Code, if you open it there
+.vscode/
+
+# Windows / macOS junk
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# Local environment / temp files
+*.tmp
+*.temp
+*.bak
+*.orig
+*.swp
+
+# Personal Skylander / NFC dump files
+*.bin
+*.dump
+*.dmp
+*.sky
+*.tag
+*.mfd
+
