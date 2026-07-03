@@ -9,7 +9,7 @@ Public Class FigureIO
     Public Shared WholeFile(1023) As Byte
     Public Shared blnEncrypted As Boolean = False
     Public Shared File As String
-
+    Private Shared OriginalEncryptedBlockWasZero(63) As Boolean
 
     'These three are the Unique trio.  They are not like other figures
     Public Shared blnTrap As Boolean = False
@@ -33,8 +33,7 @@ Public Class FigureIO
         Try
             fs = New FileStream(File, FileMode.Open)
         Catch ex As Exception
-            'frmLog.rtxLog.Text = frmLog.rtxLog.Text & Date.Now & "Unable to Open " & File
-            'frmLog.Show()
+            MessageBox.Show("Error opening file: " & ex.Message)
             Exit Sub
         End Try
 
@@ -54,8 +53,6 @@ Public Class FigureIO
             Exit Sub
         End If
         'Reset the Form, Just in Case
-        frmMain.cmbGame.SelectedIndex = 0
-        frmMain.cmbHat.SelectedIndex = 0
         br = New BinaryReader(fs)
         'Put the whole file into an array.
         WholeFile = br.ReadBytes(1024)
@@ -64,6 +61,7 @@ Public Class FigureIO
 
         Parse_Figure()
     End Sub
+
     Public Shared Sub Parse_Figure()
         'We set the Decrypted Flag here
         blnEncrypted = False
@@ -75,12 +73,19 @@ Public Class FigureIO
         frmMain.lblWebCode.Text = ""
         'We can get the Figure's ID and Variant ID without Needing Encryption/Decryption
         'Get Figure ID and Alter Ego/Variant
-        Figures.GetFigureID_AlterEgo_Variant()
+        Figures.SetFigureAndVariant()
 
         'Because Traps, Vehciles and Crystals are writing bytes to where the Nickname would normally show up, we Do NOT attempt to Decrypt here.
         'Though, Crystals may write here?
         If blnTrap = False And blnCrystal = False And BlnVehicle = False Then
             blnEncrypted = Enc_Fig()
+            If blnTrap = False And blnCrystal = False And BlnVehicle = False Then
+                If WholeFile Is Nothing OrElse WholeFile.Length <> 1024 Then
+                    MessageBox.Show("Invalid dump size. Expected 1024 bytes.")
+                    Exit Sub
+                End If
+
+            End If
         ElseIf blnTrap = True Then
             blnEncrypted = Enc_Trap()
         ElseIf BlnVehicle = True Then
@@ -95,9 +100,9 @@ Public Class FigureIO
         'Calculate the Checksums
         'Does NOT handle Traps or Crystals, yet.
         CRC16CCITT.Checksums()
-        'Determine if we are going to use Area 0 or Area 1
-        Figures.Area0orArea1()
-        frmArea.Area0_1()
+        'Determine if we are going to use Region 0 or Region 1
+        Figures.Region0orRegion1()
+        frmRegion.Region0_1()
 
         'We break here if Vehicle, Crystal, Item or Trap
         If BlnVehicle = True Then
@@ -125,28 +130,23 @@ Public Class FigureIO
 #End If
 
         End If
+        'Get the current Nickname.
+        Nickname.GetNickname()
 
         'Get the Current Skill Path.
         Skills.GetSkillPath()
 
-        'Get the Current Hero Points value for Areas A and B.  Show the Larger Value.
+        'Get the Current Hero Points value for Regions A and B.  Show the Larger Value.
         Hero.GetHero()
 
-        'Get the Current Gold values for Areas A and B.  Show the Larger Value.
+        'Get the Current Gold values for Regions A and B.  Show the Larger Value.
         Gold.GetGold()
 
         'Get EXP
         Exp.GetEXP()
 
-        'Get the Current Heroic Challenges value for Areas A and B.  Show the Larger Value.
+        'Get the Current Heroic Challenges value for Regions A and B.  Show the Larger Value.
         Challenges.GetChallenges()
-
-        'Show us what Figure we got.
-        'Show us the Figures ID and Variant ID
-        'Figures.ShowID()
-
-        'Mostly complete Detection
-        Figures.FigureItOut()
 
         'Select the Hat
         Hats.ReadHats()
@@ -158,6 +158,15 @@ Public Class FigureIO
         'btnWrite.Enabled = True
 
         System_ID.ReadSystem_ID()
+
+        ChallengeEdit = False
+        ExpEdit = False
+        GoldEdit = False
+        HeroEdit = False
+        NicknameEdit = False
+        HatEdit = False
+        SkillEdit = False
+        SystemEdit = False
     End Sub
 
     'Write_Data write's Data to the Figures.
@@ -165,14 +174,29 @@ Public Class FigureIO
     Public Shared Sub Write_Data()
         If BlnVehicle = False And blnTrap = False And blnCrystal = False Then
             'Set Data that changed.
-            Challenges.WriteChallenges()
-            Exp.WriteEXP()
-            Gold.WriteGold()
-            Hero.WriteHero()
-            Nickname.SetNickname()
-            Hats.WriteHats()
+            If ChallengeEdit Then
+                Challenges.WriteChallenges()
+            End If
+            If ExpEdit Then
+                Exp.WriteEXP()
+            End If
+            If GoldEdit Then
+                Gold.WriteGold()
+            End If
+            If HeroEdit Then
+                Hero.WriteHero()
+            End If
+            If NicknameEdit Then
+                Nickname.SetNickname()
+            End If
+            If HatEdit Then
+                Hats.WriteHats()
+            End If
+
             If frmMain.numLevel.Value >= 10 Then
-                Skills.WriteSkillPath()
+                If SkillEdit Then
+                    Skills.WriteSkillPath()
+                End If
             End If
         End If
         If blnTrap = True Then
@@ -186,7 +210,7 @@ Public Class FigureIO
             '450 = 1C2
             '515 = 202
 
-            'Then we do Area 2
+            'Then we do Region 2
             '+1C0
             '642 = 282
             '706 = 2C2
@@ -228,14 +252,26 @@ Public Class FigureIO
         End If
         'All Figures need these Functions still.
         'Write the System ID
-        System_ID.WriteSystem()
+        If SystemEdit Then
+            System_ID.WriteSystem()
+        End If
         'Fix Read/Write Blocks
-        Figures.Fixing_Bytes()
+        'Figures.Fixing_Bytes()
         'In theory, this will fix any issues with the Edited Dumps.
-        Figures.SetArea0AndArea1()
+        'Figures.SetRegion0AndRegion1()
         'Fix the Checksums.
         CRC16CCITT.WriteCheckSums()
+
+        ChallengeEdit = False
+        ExpEdit = False
+        GoldEdit = False
+        HeroEdit = False
+        NicknameEdit = False
+        HatEdit = False
+        SkillEdit = False
+        SystemEdit = False
     End Sub
+
     Public Shared Sub Write_Decrypted_Figure()
         'Save As
         Dim dialog As New SaveFileDialog With {
@@ -309,6 +345,22 @@ Public Class FigureIO
         End If
     End Sub
     'We Put Decryption and Encrytion in this Module due to being Relevant to Figure I/O
+
+    Private Shared Function IsAllZeroBlock(block As Byte()) As Boolean
+        For i As Integer = 0 To block.Length - 1
+            If block(i) <> 0 Then
+                Return False
+            End If
+        Next
+
+        Return True
+    End Function
+
+    Private Shared Sub ZeroBlock(offset As Integer)
+        For i As Integer = 0 To 15
+            WholeFile(offset + i) = 0
+        Next
+    End Sub
 
     Public Shared Sub Decrypt()
         'Get Header Bytes
@@ -391,9 +443,9 @@ Public Class FigureIO
 #End Region
 
         Dim Offsets = New Integer() {128, 144, 160, 192, 208, 224, 256, 272, 288, 320, 336, 352, 384, 400, 416, 448, 464, 480, 512, 528, 544, 576, 592, 608, 640, 656, 672, 704, 720, 736, 768, 784, 800, 832, 848, 864, 896, 912, 928, 960, 976, 992}
-        Dim AreaKey = New Byte() {&H8, &H9, &HA, &HC, &HD, &HE, &H10, &H11, &H12, &H14, &H15, &H16, &H18, &H19, &H1A, &H1C, &H1D, &H1E, &H20, &H21, &H22, &H24, &H25, &H26, &H28, &H29, &H2A, &H2C, &H2D, &H2E, &H30, &H31, &H32, &H34, &H35, &H36, &H38, &H39, &H3A, &H3C, &H3D, &H3E}
-        'MessageBox.Show(AreaKey.Length)
-        Dim AreaBytes(15) As Byte
+        Dim RegionKey = New Byte() {&H8, &H9, &HA, &HC, &HD, &HE, &H10, &H11, &H12, &H14, &H15, &H16, &H18, &H19, &H1A, &H1C, &H1D, &H1E, &H20, &H21, &H22, &H24, &H25, &H26, &H28, &H29, &H2A, &H2C, &H2D, &H2E, &H30, &H31, &H32, &H34, &H35, &H36, &H38, &H39, &H3A, &H3C, &H3D, &H3E}
+        'MessageBox.Show(RegionKey.Length)
+        Dim RegionBytes(15) As Byte
 
         'MessageBox.Show(Offsets.Length) '42
 
@@ -406,38 +458,50 @@ Public Class FigureIO
             'MessageBox.Show(HeadByteCounter)
             'Get Bytes from the Encrypted Offset
             Do Until Counter = 16
-                'Fill areaBytes, with WholeFile.
-                'AreaBytes(0-15) = WholeFile(HeadByteCounter)
-                AreaBytes(Counter) = WholeFile(HeadByteCounter)
+                'Fill RegionBytes, with WholeFile.
+                'RegionBytes(0-15) = WholeFile(HeadByteCounter)
+                RegionBytes(Counter) = WholeFile(HeadByteCounter)
                 HeadByteCounter += 1
                 Counter += 1
             Loop
 
-            'MessageBox.Show("ValueBytes " & BitConverter.ToString(AreaBytes))
-            'MessageBox.Show("AreaKey " & AreaKey(OffsetCounter))
-            AES.GetKey(AreaKey(OffsetCounter))
+            'MessageBox.Show("ValueBytes " & BitConverter.ToString(RegionBytes))
+            'MessageBox.Show("RegionKey " & RegionKey(OffsetCounter))
+            Dim blockWasBlank As Boolean = IsAllZeroBlock(RegionBytes)
+            OriginalEncryptedBlockWasZero(RegionKey(OffsetCounter)) = blockWasBlank
 
-            Dim Output As Byte() = AES.AESD(AreaBytes, AES.FullKey)
+            If blockWasBlank Then
+                Counter = 0
+                HeadByteCounter = Offsets(OffsetCounter)
 
-            'Fillback Loop
-            Counter = 0
-            HeadByteCounter = Offsets(OffsetCounter) 'Use Integer, FTW!
-            'Data back in
-            Do Until Counter = 16
-                WholeFile(HeadByteCounter) = Output(Counter)
-                HeadByteCounter += 1
-                Counter += 1
-            Loop
+                Do Until Counter = 16
+                    WholeFile(HeadByteCounter) = 0
+                    HeadByteCounter += 1
+                    Counter += 1
+                Loop
+            Else
+                AES.GetKey(RegionKey(OffsetCounter))
+
+                Dim Output As Byte() = AES.AESD(RegionBytes, AES.FullKey)
+
+                Counter = 0
+                HeadByteCounter = Offsets(OffsetCounter)
+
+                Do Until Counter = 16
+                    WholeFile(HeadByteCounter) = Output(Counter)
+                    HeadByteCounter += 1
+                    Counter += 1
+                Loop
+            End If
 
             'MessageBox.Show("Output " & BitConverter.ToString(Output))
 
             Counter = 0
             OffsetCounter += 1
         Loop
-        'MessageBox.Show("Nickname")
-        'We get Nickname here, to see if it's still Encrypted.
-        Nickname.GetNickname()
+
     End Sub
+
     Public Shared Sub Encrypt()
         'Get Header Bytes
         AES.Header()
@@ -519,9 +583,9 @@ Public Class FigureIO
 #End Region
 
         Dim Offsets = New Integer() {128, 144, 160, 192, 208, 224, 256, 272, 288, 320, 336, 352, 384, 400, 416, 448, 464, 480, 512, 528, 544, 576, 592, 608, 640, 656, 672, 704, 720, 736, 768, 784, 800, 832, 848, 864, 896, 912, 928, 960, 976, 992}
-        Dim AreaKey = New Byte() {&H8, &H9, &HA, &HC, &HD, &HE, &H10, &H11, &H12, &H14, &H15, &H16, &H18, &H19, &H1A, &H1C, &H1D, &H1E, &H20, &H21, &H22, &H24, &H25, &H26, &H28, &H29, &H2A, &H2C, &H2D, &H2E, &H30, &H31, &H32, &H34, &H35, &H36, &H38, &H39, &H3A, &H3C, &H3D, &H3E}
-        'MessageBox.Show(AreaKey.Length)
-        Dim AreaBytes(15) As Byte
+        Dim RegionKey = New Byte() {&H8, &H9, &HA, &HC, &HD, &HE, &H10, &H11, &H12, &H14, &H15, &H16, &H18, &H19, &H1A, &H1C, &H1D, &H1E, &H20, &H21, &H22, &H24, &H25, &H26, &H28, &H29, &H2A, &H2C, &H2D, &H2E, &H30, &H31, &H32, &H34, &H35, &H36, &H38, &H39, &H3A, &H3C, &H3D, &H3E}
+        'MessageBox.Show(RegionKey.Length)
+        Dim RegionBytes(15) As Byte
 
         'MessageBox.Show(Offsets.Length) '42
 
@@ -534,18 +598,29 @@ Public Class FigureIO
             'MessageBox.Show(HeadByteCounter)
             'Get Bytes from the Encrypted Offset
             Do Until Counter = 16
-                'Fill areaBytes, with WholeFile.
-                'AreaBytes(0-15) = WholeFile(HeadByteCounter)
-                AreaBytes(Counter) = WholeFile(HeadByteCounter)
+                'Fill RegionBytes, with WholeFile.
+                'RegionBytes(0-15) = WholeFile(HeadByteCounter)
+                RegionBytes(Counter) = WholeFile(HeadByteCounter)
                 HeadByteCounter += 1
                 Counter += 1
             Loop
+            ' If this block was all zero when loaded, preserve it as all zero
+            ' instead of encrypting fake decrypted data back into it.
+            Dim blockWasOriginallyBlank As Boolean = OriginalEncryptedBlockWasZero(RegionKey(OffsetCounter))
+            Dim blockIsStillBlank As Boolean = IsAllZeroBlock(RegionBytes)
 
-            'MessageBox.Show("ValueBytes " & BitConverter.ToString(AreaBytes))
-            'MessageBox.Show("AreaKey " & AreaKey(OffsetCounter))
-            AES.GetKey(AreaKey(OffsetCounter))
+            If blockWasOriginallyBlank AndAlso blockIsStillBlank Then
+                ZeroBlock(Offsets(OffsetCounter))
 
-            Dim Output As Byte() = AES.AESE(AreaBytes, AES.FullKey)
+                OffsetCounter += 1
+                Counter = 0
+                Continue Do
+            End If
+            'MessageBox.Show("ValueBytes " & BitConverter.ToString(RegionBytes))
+            'MessageBox.Show("RegionKey " & RegionKey(OffsetCounter))
+            AES.GetKey(RegionKey(OffsetCounter))
+
+            Dim Output As Byte() = AES.AESE(RegionBytes, AES.FullKey)
 
             'Fillback Loop
             Counter = 0
@@ -600,7 +675,7 @@ Public Class FigureIO
         '450 = 1C2
         '515 = 202
 
-        'Then we do Area 2
+        'Then we do Region 2
         '+1C0
         '642 = 282
         '706 = 2C2
@@ -653,4 +728,28 @@ Public Class FigureIO
         'Default Action
         Return False
     End Function
+
+    Public Shared Sub RepairSkylander()
+        If CRC16CCITT.CanRepairCorruption() Then
+            Dim result As DialogResult = MessageBox.Show("Would you like to attempt a repair?" & vbCrLf, "Corruption Detected!",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Warning
+            )
+            If result = DialogResult.Yes Then
+
+                Dim Logs = CRC16CCITT.FixCorruption()
+                Parse_Figure()
+                CRC16CCITT.Checksums()
+                MessageBox.Show(String.Join(vbCrLf, Logs), "Repair complete")
+
+            End If
+        Else
+            MessageBox.Show("No Corruption Detected!  No Repair Needed.")
+            Exit Sub
+        End If
+
+        'Repair corrupted data' 
+
+    End Sub
+
 End Class

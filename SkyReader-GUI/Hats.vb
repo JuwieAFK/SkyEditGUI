@@ -1,5 +1,4 @@
 ﻿Imports SkyReader_GUI.FigureIO
-Imports SkyReader_GUI.frmMain
 Public Class Hats
     Shared AdventureHat(1) As Byte
     Shared GiantHat(1) As Byte
@@ -29,24 +28,19 @@ Public Class Hats
 
 
         'To be used for Getting Values
-        'MessageBox.Show("Area 0: " & Hex(HatArea0(0)))
-        'MessageBox.Show("Area 1: " & Hex(HatArea1(0)))
+        'MessageBox.Show("Region 0: " & Hex(HatRegion0(0)))
+        'MessageBox.Show("Region 1: " & Hex(HatRegion1(0)))
 
-        If Area0 > Area1 Then
+        If Figures.UseRegion0() Then
             AdventureHat(0) = AdventureHat(0)
             GiantHat(0) = GiantHat(0)
             SwapTrapHat(0) = SwapTrapHat(0)
             SuperChargerHat(0) = SuperChargerHat(0)
-        ElseIf Area1 > Area0 Then
+        Else
             AdventureHat(0) = AdventureHat(1)
             GiantHat(0) = GiantHat(1)
             SwapTrapHat(0) = SwapTrapHat(1)
             SuperChargerHat(0) = SuperChargerHat(1)
-        ElseIf Area0 = Area1 Then
-            AdventureHat(0) = AdventureHat(0)
-            GiantHat(0) = GiantHat(0)
-            SwapTrapHat(0) = SwapTrapHat(0)
-            SuperChargerHat(0) = SuperChargerHat(0)
         End If
 
         If SuperChargerHat(0) <> &H0 Then
@@ -957,7 +951,7 @@ Public Class Hats
                 frmMain.cmbHat.SelectedItem = "Tomb Buggy Skullcap"
             End If
         Catch ex As Exception
-
+            MessageBox.Show("Error selecting hat: " & ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Try
 
     End Sub

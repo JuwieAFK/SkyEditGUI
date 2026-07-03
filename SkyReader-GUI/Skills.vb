@@ -1,36 +1,27 @@
 ﻿Imports SkyReader_GUI.FigureIO
-Imports SkyReader_GUI.frmMain
 Public Class Skills
 	Shared Sub GetSkillPath()
-		Dim SkillPathArea0(1) As Byte
-		Dim SkillPathArea1(1) As Byte
+		Dim SkillPathRegion0(1) As Byte
+		Dim SkillPathRegion1(1) As Byte
 
-		SkillPathArea0(0) = WholeFile(&H90)
-		SkillPathArea0(1) = WholeFile(&H91)
+		SkillPathRegion0(0) = WholeFile(&H90)
+		SkillPathRegion0(1) = WholeFile(&H91)
 
-		SkillPathArea1(0) = WholeFile(&H250)
-		SkillPathArea1(1) = WholeFile(&H251)
+		SkillPathRegion1(0) = WholeFile(&H250)
+		SkillPathRegion1(1) = WholeFile(&H251)
 
-		If Area0 > Area1 Then
-			If SkillPathArea0(0) = &HFD Then
+		If Figures.UseRegion0() Then
+			If SkillPathRegion0(0) = &HFD Then
 				frmMain.radLeft.Checked = True
-			ElseIf SkillPathArea0(0) = &HFF Then
+			ElseIf SkillPathRegion0(0) = &HFF Then
 				frmMain.radRight.Checked = True
 			Else
 				frmMain.radNone.Checked = True
 			End If
-		ElseIf Area1 > Area0 Then
-			If SkillPathArea1(0) = &HFD Then
+		Else
+			If SkillPathRegion1(0) = &HFD Then
 				frmMain.radLeft.Checked = True
-			ElseIf SkillPathArea1(0) = &HFF Then
-				frmMain.radRight.Checked = True
-			Else
-				frmMain.radNone.Checked = True
-			End If
-		ElseIf Area0 = Area1 Then
-			If SkillPathArea0(0) = &HFD Then
-				frmMain.radLeft.Checked = True
-			ElseIf SkillPathArea0(0) = &HFF Then
+			ElseIf SkillPathRegion1(0) = &HFF Then
 				frmMain.radRight.Checked = True
 			Else
 				frmMain.radNone.Checked = True
@@ -53,16 +44,16 @@ Public Class Skills
 			SkillPath(1) = &HC
 		End If
 
-		'If Area0 > Area1 Then
-		'Area 0 Skill Path
+		'If Region0 > Region1 Then
+		'Region 0 Skill Path
 		WholeFile(&H90) = SkillPath(0)
 		WholeFile(&H91) = SkillPath(1)
-		'ElseIf Area1 > Area0 Then
-		'Area 1 Skill Path
+		'ElseIf Region1 > Region0 Then
+		'Region 1 Skill Path
 		WholeFile(&H250) = SkillPath(0)
 		WholeFile(&H251) = SkillPath(1)
-		'ElseIf Area0 = Area1 Then
-		'Area 0 Skill Path
+		'ElseIf Region0 = Region1 Then
+		'Region 0 Skill Path
 		'WholeFile(&H90) = SkillPath(0)
 		'WholeFile(&H91) = SkillPath(1)
 		'End If

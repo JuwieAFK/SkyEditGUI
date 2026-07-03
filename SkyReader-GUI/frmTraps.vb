@@ -1,6 +1,5 @@
 ﻿Imports System.Text
 Imports SkyReader_GUI.FigureIO
-Imports SkyReader_GUI.frmMain
 Public Class frmTraps
 	Private Sub cmbVillian1_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbVillian1.SelectedIndexChanged
 		Select Case cmbVillian1.SelectedItem
@@ -43,11 +42,11 @@ Public Class frmTraps
 		End If
 	End Sub
 	Sub Save()
-		Save_Area_A()
-		Save_Area_B()
+		Save_Region_A()
+		Save_Region_B()
 	End Sub
 
-	Sub Save_Area_A()
+	Sub Save_Region_A()
 		'Write Quanity Trapped
 		If cmbVillian1.SelectedItem = "(None)" Then
 			WholeFile(&H80) = &H0
@@ -214,9 +213,9 @@ Public Class frmTraps
 			End If
 		End If
 
-		'This resolves Area A
+		'This resolves Region A
 	End Sub
-	Sub Save_Area_B()
+	Sub Save_Region_B()
 		'Add 1C0 to All Hex Offsets
 
 		If cmbVillian1.SelectedItem = "(None)" Then
@@ -388,7 +387,7 @@ Public Class frmTraps
 			End If
 		End If
 
-		'This resolves Area B
+		'This resolves Region B
 	End Sub
 	Function Save_Trinket(SelectedTrinket As String)
 		Select Case SelectedTrinket
@@ -1085,17 +1084,15 @@ Public Class frmTraps
 
 	Private Sub frmTraps_Load(sender As Object, e As EventArgs) Handles MyBase.Load
 		Application.DoEvents()
-		If Area0 > Area1 Then
-			Load_Area_0()
-		ElseIf Area1 > Area0 Then
-			Load_Area_1()
-		ElseIf Area0 = Area1 Then
-			Load_Area_0()
+		If Figures.UseRegion0() Then
+			Load_Region_0()
+		Else
+			Load_Region_1()
 		End If
-		'MessageBox.Show(Area0)
-		'MessageBox.Show(Area1)
+		'MessageBox.Show(Region0)
+		'MessageBox.Show(Region1)
 	End Sub
-	Sub Load_Area_0()
+	Sub Load_Region_0()
 		'This only gets applied to the first villian
 		'Special Villan Variables are at the 0x80 Block
 		numVillianCount.Value = WholeFile(&H81)
@@ -1193,7 +1190,7 @@ Public Class frmTraps
 		'Load Name from Byte 0x1D4
 		txtVillian6Name.Text = Load_Name(&H1D4)
 	End Sub
-	Sub Load_Area_1()
+	Sub Load_Region_1()
 		'Add 1C0
 		'This only gets applied to the first villian
 		'Special Villan Variables are at the 0x240 Block

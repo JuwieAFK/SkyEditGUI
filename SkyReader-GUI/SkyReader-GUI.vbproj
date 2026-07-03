@@ -11,9 +11,10 @@
     <AssemblyName>SkyReader-GUI</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>WindowsForms</MyType>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
     <TargetFrameworkProfile />
-    <PublishUrl>publish\</PublishUrl>
+    <IsWebBootstrapper>false</IsWebBootstrapper>
+    <PublishUrl>C:\Users\jules\Desktop\</PublishUrl>
     <Install>true</Install>
     <InstallFrom>Disk</InstallFrom>
     <UpdateEnabled>false</UpdateEnabled>
@@ -23,10 +24,10 @@
     <UpdatePeriodically>false</UpdatePeriodically>
     <UpdateRequired>false</UpdateRequired>
     <MapFileExtensions>true</MapFileExtensions>
-    <ApplicationRevision>0</ApplicationRevision>
+    <ApplicationRevision>1</ApplicationRevision>
     <ApplicationVersion>1.0.0.%2a</ApplicationVersion>
-    <IsWebBootstrapper>false</IsWebBootstrapper>
     <UseApplicationTrust>false</UseApplicationTrust>
+    <PublishWizardCompleted>true</PublishWizardCompleted>
     <BootstrapperEnabled>true</BootstrapperEnabled>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
@@ -70,6 +71,18 @@
   <PropertyGroup>
     <ApplicationIcon>Skylanders.ico</ApplicationIcon>
   </PropertyGroup>
+  <PropertyGroup>
+    <ManifestCertificateThumbprint>E42CA1764A5052E28F3A29D2F8F7C7D7F6C120E9</ManifestCertificateThumbprint>
+  </PropertyGroup>
+  <PropertyGroup>
+    <ManifestKeyFile>SkyReader-GUI_TemporaryKey.pfx</ManifestKeyFile>
+  </PropertyGroup>
+  <PropertyGroup>
+    <GenerateManifests>true</GenerateManifests>
+  </PropertyGroup>
+  <PropertyGroup>
+    <SignManifests>true</SignManifests>
+  </PropertyGroup>
   <ItemGroup>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -96,10 +109,13 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="AES.vb" />
-    <Compile Include="Area.Designer.vb">
-      <DependentUpon>Area.vb</DependentUpon>
+    <Compile Include="FrmMainBuilder.vb">
+      <SubType>Form</SubType>
     </Compile>
-    <Compile Include="Area.vb">
+    <Compile Include="Region.Designer.vb">
+      <DependentUpon>Region.vb</DependentUpon>
+    </Compile>
+    <Compile Include="Region.vb">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="Challenges.vb" />
@@ -160,6 +176,7 @@
     <Compile Include="Nickname.vb" />
     <Compile Include="Portal.vb" />
     <Compile Include="Skills.vb" />
+    <Compile Include="SkylandersLookupData.vb" />
     <Compile Include="System_ID.vb" />
     <Compile Include="Test.vb" />
     <Compile Include="frmVehicles.Designer.vb">
@@ -171,8 +188,8 @@
     <Compile Include="Web_Code.vb" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Area.resx">
-      <DependentUpon>Area.vb</DependentUpon>
+    <EmbeddedResource Include="Region.resx">
+      <DependentUpon>Region.vb</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="frmCrystals.resx">
       <DependentUpon>frmCrystals.vb</DependentUpon>
@@ -209,6 +226,7 @@
       <LastGenOutput>Settings.Designer.vb</LastGenOutput>
     </None>
     <None Include="App.config" />
+    <None Include="SkyReader-GUI_TemporaryKey.pfx" />
   </ItemGroup>
   <ItemGroup>
     <Content Include="Skylanders.ico" />

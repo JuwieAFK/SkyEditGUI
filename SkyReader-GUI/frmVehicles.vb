@@ -1,5 +1,4 @@
 ﻿Imports SkyReader_GUI.FigureIO
-Imports SkyReader_GUI.frmMain
 Public Class frmVehicles
     Private Sub frmVehicles_Load(sender As Object, e As EventArgs) Handles MyBase.Load
         'We want to NOT edit the Vehicle as a Figure.  So we Disable Controls here.
@@ -11,7 +10,7 @@ Public Class frmVehicles
         cmbShout.SelectedIndex = 0
         cmbTopper.SelectedIndex = 0
         'Add 1C0
-        'Decoration.  We define one Byte values for both Area A/B
+        'Decoration.  We define one Byte values for both Region A/B
         Dim Deco_One As Byte = WholeFile(&H98)
         Dim Deco_Two As Byte = WholeFile(&H258)
 
@@ -47,24 +46,18 @@ Public Class frmVehicles
 
         'I need to read data here:
         'The question is, how can I tell which to use, neatly?
-        If Area0 > Area1 Then
+        If Figures.UseRegion0() Then
             Deco_One = Deco_One
             Topper_One = Topper_One
             Neon_One = Neon_One
             Shout_One = Shout_One
             Int_GearBits_One = Int_GearBits_One
-        ElseIf Area1 > Area0 Then
+        Else
             Deco_One = Deco_Two
             Topper_One = Topper_Two
             Neon_One = Neon_Two
             Shout_One = Shout_Two
             Int_GearBits_One = Int_GearBits_Two
-        ElseIf Area0 = Area1 Then
-            Deco_One = Deco_One
-            Topper_One = Topper_One
-            Neon_One = Neon_One
-            Shout_One = Shout_One
-            Int_GearBits_One = Int_GearBits_One
         End If
         'We wait for the Application to load all the Values into their Comboboxes.
         Application.DoEvents()

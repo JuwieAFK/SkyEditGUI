@@ -1,5 +1,4 @@
 ﻿Imports SkyReader_GUI.FigureIO
-Imports SkyReader_GUI.frmMain
 Public Class System_ID
     Shared System_One(1) As Byte
     Shared System_Two(1) As Byte
@@ -11,15 +10,12 @@ Public Class System_ID
         System_Two(0) = WholeFile(&H97)
         System_Two(1) = WholeFile(&H257)
         'The question is, how can I tell which System to use, neatly?
-        If Area0 > Area1 Then
+        If Figures.UseRegion0() Then
             System_One(0) = System_One(0)
             System_Two(0) = System_Two(0)
-        ElseIf Area1 > Area0 Then
+        Else
             System_One(0) = System_One(1)
             System_Two(0) = System_Two(1)
-        ElseIf Area0 = Area1 Then
-            System_One(0) = System_One(0)
-            System_Two(0) = System_Two(0)
         End If
 
         If System_One(0) <= 4 Then

@@ -1,6 +1,7 @@
 ﻿Imports System.ComponentModel
 Imports SkyReader_GUI.DeviceManagement
 Imports SkyReader_GUI.FigureIO
+
 'TODO Chart
 'Fix Trap CRC
 
@@ -49,18 +50,46 @@ Public Class frmMain
     'The AES and CRC16CCIT functions have been seperated into classes for clarity.
     'The Skylander Methods were put into seperate classes for clarity.
     'Should these be here?  Probably not.  Probably in Figure or FigureIO
-    Public Shared Area0 As Byte
-    Public Shared Area1 As Byte
+    Public Shared ChallengeEdit As Boolean = False
+    Public Shared ExpEdit As Boolean = False
+    Public Shared GoldEdit As Boolean = False
+    Public Shared HeroEdit As Boolean = False
+    Public Shared NicknameEdit As Boolean = False
+    Public Shared HatEdit As Boolean = False
+    Public Shared SkillEdit As Boolean = False
+    Public Shared SystemEdit As Boolean = False
+    Public Shared random As New Random()
 
-#Region " File Read/Write "
+#Region "Initialisation"
+    Private Sub frmMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        SaldeStatus.Text = "Ready"
+        radNone.Checked = True
+        ' cmbHat.SelectedIndex = 0
+        Dim frmLog As New frmLog
+        Hats.cmbHatFill()
+        Figures.FillGroupList()
 
+        ApplyResponsiveLayout()
+        SetupToolTips()
 
-    Private Sub btnRaw_Click(sender As Object, e As EventArgs) Handles btnRaw.Click
-        Raw_Write()
+#If DEBUG Then
+#Else
+        'probably broken but might as well leave it visible. see what happens
+
+        'cmbGame.Items.Remove("Imaginators Crystals")
+        'CrystalsToolStripMenuItem.Dispose()
+        'btnCrystals.Dispose
+#End If
     End Sub
+
 
 #End Region
 
+#Region " File Read/Write "
+    Private Sub btnRaw_Click(sender As Object, e As EventArgs) Handles btnRaw.Click
+        Raw_Write()
+    End Sub
+#End Region
 
 #Region " Selections "
     'Set the Bytes here.
@@ -81,18 +110,19 @@ Public Class frmMain
     'Set the Bytes here, whenever I figure it out.
     Private Sub cmbHat_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbHat.SelectedIndexChanged
         Hats.SelectHat()
+        HatEdit = True
     End Sub
     'Dim CMB As Integer = 0
     Private Sub cmbGame_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbGame.SelectedIndexChanged
         lstCharacters.Items.Clear()
         chkSerial.Enabled = True
         Enable_Controls()
-        lblArea1Type4.Text = "Area 0 Type 4"
-        lblArea2Type4.Text = "Area 1 Type 4"
-        lblArea1Type3.Visible = True
-        lblArea2Type3.Visible = True
-        picArea0Type3.Visible = True
-        picArea1Type3.Visible = True
+        lblRegion1Type4.Text = "Region 0 Type 4"
+        lblRegion2Type4.Text = "Region 1 Type 4"
+        lblRegion1Type3.Visible = True
+        lblRegion2Type3.Visible = True
+        picRegion0Type3.Visible = True
+        picRegion1Type3.Visible = True
 
         If blnTrap = True And cmbGame.SelectedItem <> "Traps" Then
             cmbGame.SelectedItem = "Traps"
@@ -127,12 +157,12 @@ Public Class frmMain
             Figures.Traps()
             'Traps, do not use Type 4 CRC
             'Traps, do not use Type 3 CRC
-            lblArea1Type4.Text = "Area 0 Trap CRC"
-            lblArea2Type4.Text = "Area 1 Trap CRC"
-            lblArea1Type3.Visible = False
-            lblArea2Type3.Visible = False
-            picArea0Type3.Visible = False
-            picArea1Type3.Visible = False
+            lblRegion1Type4.Text = "Region 0 Trap CRC"
+            lblRegion2Type4.Text = "Region 1 Trap CRC"
+            lblRegion1Type3.Visible = False
+            lblRegion2Type3.Visible = False
+            picRegion0Type3.Visible = False
+            picRegion1Type3.Visible = False
         ElseIf cmbGame.SelectedItem = "SuperChargers" Then
             'SuperChargers
             Figures.SuperChargers()
@@ -193,21 +223,7 @@ Public Class frmMain
         cmbHat.Enabled = True
         txtName.Enabled = True
     End Sub
-    Private Sub frmMain_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-        SaldeStatus.Text = "Ready"
-        cmbGame.SelectedIndex = 0
-        radNone.Checked = True
-        ' cmbHat.SelectedIndex = 0
-        Dim frmLog As New frmLog
-        Hats.cmbHatFill()
-        cmbSystem.SelectedIndex = 0
-#If DEBUG Then
-#Else
-        cmbGame.Items.Remove("Imaginators Crystals")
-        CrystalsToolStripMenuItem.Dispose()
-        btnCrystals.Dispose
-#End If
-    End Sub
+
 #End Region
 
 #Region " Menu "
@@ -217,9 +233,17 @@ Public Class frmMain
     End Sub
 
     Private Sub Save_Enc_ToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles Save_Enc_ToolStripMenuItem.Click
+        If Not Nickname.IsUnicode(txtName.Text) Then
+            MessageBox.Show("Invalid name. This will not be saved")
+            NicknameEdit = False
+        End If
         Write_Encrypted_Figure()
     End Sub
     Private Sub SaveDecryptedToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles Save_Dec_ToolStripMenuItem.Click
+        If Not Nickname.IsUnicode(txtName.Text) Then
+            MessageBox.Show("Invalid name. This will not be saved")
+            NicknameEdit = False
+        End If
         Write_Decrypted_Figure()
     End Sub
     Private Sub CloseToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles CloseToolStripMenuItem.Click
@@ -330,25 +354,25 @@ Public Class frmMain
         txtName.Text = ""
         cmbSystem.SelectedIndex = 0
         'Since we may be resetting from Trap 
-        lblArea1Type4.Text = "Area 0 Type 4"
-        lblArea2Type4.Text = "Area 1 Type 4"
-        lblArea1Type3.Visible = True
-        lblArea2Type3.Visible = True
-        picArea0Type3.Visible = True
-        picArea1Type3.Visible = True
+        lblRegion1Type4.Text = "Reigion 0 Type 4"
+        lblRegion2Type4.Text = "Region 1 Type 4"
+        lblRegion1Type3.Visible = True
+        lblRegion2Type3.Visible = True
+        picRegion0Type3.Visible = True
+        picRegion1Type3.Visible = True
 
         picHeader.BackColor = Color.Yellow
         picSerial.BackColor = Color.Yellow
-        picArea0Type1.BackColor = Color.Yellow
-        picArea0Type2.BackColor = Color.Yellow
-        picArea0Type3.BackColor = Color.Yellow
-        picArea0Type4.BackColor = Color.Yellow
-        picArea1Type1.BackColor = Color.Yellow
-        picArea1Type2.BackColor = Color.Yellow
-        picArea1Type3.BackColor = Color.Yellow
-        picArea1Type4.BackColor = Color.Yellow
+        picRegion0Type1.BackColor = Color.Yellow
+        picRegion0Type2.BackColor = Color.Yellow
+        picRegion0Type3.BackColor = Color.Yellow
+        picRegion0Type4.BackColor = Color.Yellow
+        picRegion1Type1.BackColor = Color.Yellow
+        picRegion1Type2.BackColor = Color.Yellow
+        picRegion1Type3.BackColor = Color.Yellow
+        picRegion1Type4.BackColor = Color.Yellow
         lblWebCode.Text = ""
-        frmArea.Clear()
+        frmRegion.Clear()
     End Sub
 #End Region
 
@@ -439,18 +463,22 @@ Public Class frmMain
             numHeroicChallenges.Value = 0
             numHero.Value = 0
             radNone.Checked = True
+            ChallengeEdit = True
+            ExpEdit = True
+            GoldEdit = True
+            HeroEdit = True
+            NicknameEdit = True
+            HatEdit = True
+            SkillEdit = True
+            SystemEdit = True
             Write_Data()
+            Parse_Figure()
         End If
     End Sub
 
     Private Sub btnShowData_Click(sender As Object, e As EventArgs) Handles btnShowData.Click
-        'Figures.Figure()
-        'MessageBox.Show("Header Bytes: " & WholeFile(&H10).ToString("X2") + WholeFile(&H11).ToString("X2"))
-        'MessageBox.Show("Variant Bytes: " & WholeFile(&H1C).ToString("X2") + WholeFile(&H1D).ToString("X2"))
-        lblData.Text = "Head: " & WholeFile(&H10).ToString("X2") + WholeFile(&H11).ToString("X2") & " Variant: " & WholeFile(&H1C).ToString("X2") + WholeFile(&H1D).ToString("X2")
+        lblData.Text = "Data: Header: " & WholeFile(&H10).ToString("X2") + WholeFile(&H11).ToString("X2") & " Variant: " & WholeFile(&H1C).ToString("X2") + WholeFile(&H1D).ToString("X2")
     End Sub
-
-
 
     Private Sub btnClearData_Click(sender As Object, e As EventArgs) Handles btnClearData.Click
         lblData.Text = "Data: "
@@ -465,7 +493,6 @@ Public Class frmMain
         frmTraps.Show()
         Hide()
     End Sub
-
 
     Private Sub btnVehicles_Click(sender As Object, e As EventArgs) Handles btnVehicles.Click
         Dim frmVehicles As New frmVehicles
@@ -483,10 +510,10 @@ Public Class frmMain
         Hide()
     End Sub
 
-    ReadOnly frmArea As New frmArea
-    Private Sub btnArea_Click(sender As Object, e As EventArgs) Handles btnArea.Click
-        frmArea.Visible = True
-        frmArea.Show()
+    ReadOnly frmRegion As New frmRegion
+    Private Sub btnRegion_Click(sender As Object, e As EventArgs) Handles btnRegion.Click
+        frmRegion.Visible = True
+        frmRegion.Show()
     End Sub
 
 #Region "Rainbow!"
@@ -503,18 +530,64 @@ Public Class frmMain
             btnRainbow.Text = "Rainbow!"
         End If
     End Sub
-    Shared random As New Random()
-    Private Sub tmrRainbow_Tick(sender As Object, e As EventArgs) Handles tmrRainbow.Tick
-        random.Next()
-        Dim Red As Byte = random.Next(0, 255)
-        Dim Blue As Byte = random.Next(0, 255)
-        Dim Green As Byte = random.Next(0, 255)
-        Portal.Portal_Rainbow(Red, Blue, Green)
-    End Sub
 
-    Private Sub btnGame_Click(sender As Object, e As EventArgs) Handles btnGame.Click
-        MessageBox.Show(cmbGame.Items.Count)
+    Private Sub tmrRainbow_Tick(sender As Object, e As EventArgs) Handles tmrRainbow.Tick
+        Random.Next()
+        Dim Red As Byte = Random.Next(0, 255)
+        Dim Blue As Byte = Random.Next(0, 255)
+        Dim Green As Byte = Random.Next(0, 255)
+        Portal.Portal_Rainbow(Red, Blue, Green)
     End Sub
 #End Region
 
+    Private Sub btnGame_Click(sender As Object, e As EventArgs) Handles btnGame.Click
+        MessageBox.Show("Amount of items in the portal type items list: " & cmbGame.Items.Count & vbCrLf & vbCrLf & "Amount of items in the selected types list: " & lstCharacters.Items.Count)
+    End Sub
+
+    Private Sub numHeroicChallenges_ValueChanged(sender As Object, e As EventArgs) Handles numHeroicChallenges.ValueChanged
+        ChallengeEdit = True
+    End Sub
+
+    Private Sub numGold_ValueChanged(sender As Object, e As EventArgs) Handles numGold.ValueChanged
+        GoldEdit = True
+    End Sub
+
+    Private Sub numLevel_ValueChanged(sender As Object, e As EventArgs) Handles numLevel.ValueChanged
+        ExpEdit = True
+    End Sub
+
+    Private Sub numHero_ValueChanged(sender As Object, e As EventArgs) Handles numHero.ValueChanged
+        HeroEdit = True
+    End Sub
+
+    Private Sub radLeft_CheckedChanged(sender As Object, e As EventArgs) Handles radLeft.CheckedChanged
+        SkillEdit = True
+    End Sub
+
+    Private Sub radRight_CheckedChanged(sender As Object, e As EventArgs) Handles radRight.CheckedChanged
+        SkillEdit = True
+    End Sub
+
+    Private Sub radNone_CheckedChanged(sender As Object, e As EventArgs) Handles radNone.CheckedChanged
+        SkillEdit = True
+    End Sub
+
+    Private Sub cmbSystem_SelectedIndexChanged(sender As Object, e As EventArgs) Handles cmbSystem.SelectedIndexChanged
+        SystemEdit = True
+    End Sub
+
+    Private Sub RepairSkylanderToolStripMenuItem_Click(sender As Object, e As EventArgs) Handles RepairSkylanderToolStripMenuItem.Click
+        RepairSkylander()
+    End Sub
+
+    Private Sub txtName_TextChanged(sender As Object, e As EventArgs) Handles txtName.TextChanged
+        NicknameEdit = True
+    End Sub
+
+    Private Sub txtName_Leave(sender As Object, e As EventArgs) Handles txtName.Leave
+        If Not Nickname.IsUnicode(txtName.Text) Then
+            MessageBox.Show("Invalid name. only standard characters are allowed")
+            NicknameEdit = False
+        End If
+    End Sub
 End Class

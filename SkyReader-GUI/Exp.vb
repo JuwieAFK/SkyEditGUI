@@ -1,5 +1,4 @@
 ﻿Imports SkyReader_GUI.FigureIO
-Imports SkyReader_GUI.frmMain
 'WARNING:
 'We don't Try and Catch here.  Due to complexity of the values
 Public Class Exp
@@ -24,92 +23,90 @@ Public Class Exp
 		'152600-174299 is Level 18
 		'174300-197499 is Level 19
 		'197500 is Level 20
-		Dim EXPArea0(3) As Byte
-        Dim EXPArea0Value As ULong
-        Dim EXPArea0Offset113Value As ULong
-        Dim EXPArea1Offset113(3) As Byte
-        Dim EXPArea0Offset118Value As ULong
-        Dim EXPArea0Offset118(3) As Byte
+		Dim EXPRegion0(3) As Byte
+		Dim EXPRegion0Value As ULong
+		Dim EXPRegion0Offset113Value As ULong
+		Dim EXPRegion1Offset113(3) As Byte
+		Dim EXPRegion0Offset118Value As ULong
+		Dim EXPRegion0Offset118(3) As Byte
 
-        Dim EXPArea1(3) As Byte
-		Dim EXPArea1Value As ULong
-		Dim EXPArea1Offset2D3Value As ULong
-		Dim EXPArea1Offset2D3(3) As Byte
-		Dim EXPArea1Offset2D8Value As ULong
-		Dim EXPArea1Offset2D8(3) As Byte
+		Dim EXPRegion1(3) As Byte
+		Dim EXPRegion1Value As ULong
+		Dim EXPRegion1Offset2D3Value As ULong
+		Dim EXPRegion1Offset2D3(3) As Byte
+		Dim EXPRegion1Offset2D8Value As ULong
+		Dim EXPRegion1Offset2D8(3) As Byte
 
 		Dim TotalEXP As ULong
 
-        'Remember all values are offset 1C0
-        Dim Counter As Integer = 0
-        Do Until Counter = 2
-            EXPArea0(Counter) = WholeFile(&H80 + Counter)
-            Counter += 1
-        Loop
-
-        'EXPArea0(2) = 0
-        'EXPArea0(3) = 0
-        'UInt32 must be 4 bytes.
-        EXPArea0Value = BitConverter.ToUInt32(EXPArea0, 0)
-
-        Counter = 0
-        Do Until Counter = 2
-            EXPArea1Offset113(Counter) = WholeFile(&H113 + Counter)
-            Counter += 1
-        Loop
-        'EXPArea1(2) = 0
-        'EXPArea1(3) = 0
-        EXPArea0Offset113Value = BitConverter.ToUInt32(EXPArea1Offset113, 0)
-
-        Counter = 0
-        Do Until Counter = 3
-            EXPArea0Offset118(Counter) = WholeFile(&H118 + Counter)
-            Counter += 1
-        Loop
-        'EXPArea1Offset2D3(2) = 0
-        'EXPArea1Offset2D3(3) = 0
-        EXPArea0Offset118Value = BitConverter.ToUInt32(EXPArea0Offset118, 0)
-
-
-
-        'Area1
-        Counter = 0
+		'Remember all values are offset 1C0
+		Dim Counter As Integer = 0
 		Do Until Counter = 2
-			EXPArea1(Counter) = WholeFile(&H240 + Counter)
+			EXPRegion0(Counter) = WholeFile(&H80 + Counter)
 			Counter += 1
 		Loop
-        'EXPArea1(2) = 0
-        'EXPArea1(3) = 0
-        EXPArea1Value = BitConverter.ToUInt32(EXPArea1, 0)
+
+		'EXPRegion0(2) = 0
+		'EXPRegion0(3) = 0
+		'UInt32 must be 4 bytes.
+		EXPRegion0Value = BitConverter.ToUInt32(EXPRegion0, 0)
+
+		Counter = 0
+		Do Until Counter = 2
+			EXPRegion1Offset113(Counter) = WholeFile(&H113 + Counter)
+			Counter += 1
+		Loop
+		'EXPRegion1(2) = 0
+		'EXPRegion1(3) = 0
+		EXPRegion0Offset113Value = BitConverter.ToUInt32(EXPRegion1Offset113, 0)
+
+		Counter = 0
+		Do Until Counter = 3
+			EXPRegion0Offset118(Counter) = WholeFile(&H118 + Counter)
+			Counter += 1
+		Loop
+		'EXPRegion1Offset2D3(2) = 0
+		'EXPRegion1Offset2D3(3) = 0
+		EXPRegion0Offset118Value = BitConverter.ToUInt32(EXPRegion0Offset118, 0)
+
+
+
+		'Region1
+		Counter = 0
+		Do Until Counter = 2
+			EXPRegion1(Counter) = WholeFile(&H240 + Counter)
+			Counter += 1
+		Loop
+		'EXPRegion1(2) = 0
+		'EXPRegion1(3) = 0
+		EXPRegion1Value = BitConverter.ToUInt32(EXPRegion1, 0)
 
 
 		Counter = 0
 		Do Until Counter = 2
-			EXPArea1Offset2D3(Counter) = WholeFile(&H2D3 + Counter)
+			EXPRegion1Offset2D3(Counter) = WholeFile(&H2D3 + Counter)
 			Counter += 1
 		Loop
-        'EXPArea1Offset2D3(2) = 0
-        'EXPArea1Offset2D3(3) = 0
-        EXPArea1Offset2D3Value = BitConverter.ToUInt32(EXPArea1Offset2D3, 0)
+		'EXPRegion1Offset2D3(2) = 0
+		'EXPRegion1Offset2D3(3) = 0
+		EXPRegion1Offset2D3Value = BitConverter.ToUInt32(EXPRegion1Offset2D3, 0)
 
 
 		Counter = 0
-        Do Until Counter = 3
-            EXPArea1Offset2D8(Counter) = WholeFile(&H2D8 + Counter)
-            Counter += 1
-        Loop
-        'EXPArea1Offset2D8(3) = 0
-        EXPArea1Offset2D8Value = BitConverter.ToUInt32(EXPArea1Offset2D8, 0)
+		Do Until Counter = 3
+			EXPRegion1Offset2D8(Counter) = WholeFile(&H2D8 + Counter)
+			Counter += 1
+		Loop
+		'EXPRegion1Offset2D8(3) = 0
+		EXPRegion1Offset2D8Value = BitConverter.ToUInt32(EXPRegion1Offset2D8, 0)
 
-        If Area0 > Area1 Then
-            TotalEXP = EXPArea0Value + EXPArea0Offset113Value + EXPArea0Offset118Value
-        ElseIf Area1 > Area0 Then
-            TotalEXP = EXPArea1Value + EXPArea1Offset2D3Value + EXPArea1Offset2D8Value
-        ElseIf Area0 = Area1 Then
-            TotalEXP = EXPArea0Value + EXPArea0Offset113Value + EXPArea0Offset118Value
-        End If
+		If Figures.UseRegion0() Then
+			TotalEXP = EXPRegion0Value + EXPRegion0Offset113Value + EXPRegion0Offset118Value
+		Else
+			TotalEXP = EXPRegion1Value + EXPRegion1Offset2D3Value + EXPRegion1Offset2D8Value
+		End If
 
-        Select Case TotalEXP
+		Select Case TotalEXP
 			Case 0 To 999
 				frmMain.numLevel.Value = 1
 			Case 1000 To 2199
@@ -173,18 +170,15 @@ Public Class Exp
 	End Sub
 	Shared Sub WriteEXP()
 		'We need to setup THREE Byte arrays
-		Dim EXP1 As Byte()
-		Dim EXP2 As Byte()
-		Dim EXP3 As Byte()
-		ReDim Preserve EXP1(1) 'Correct
-		ReDim Preserve EXP2(1) 'Correct
-		ReDim Preserve EXP3(2) 'The third EXP Offset is Three Bytes in size.
-		'For Fun, we could in theory write a random value between the two min/max
+		Dim EXP1 As Byte() = BitConverter.GetBytes(0)
+		Dim EXP2 As Byte() = BitConverter.GetBytes(0)
+		Dim EXP3 As Byte() = BitConverter.GetBytes(0)
+
 		Select Case frmMain.numLevel.Value
-            Case 1
-                '00000-00999 is Level 1
-                EXP1 = BitConverter.GetBytes(0)
-                EXP2 = BitConverter.GetBytes(0)
+			Case 1
+				'00000-00999 is Level 1
+				EXP1 = BitConverter.GetBytes(0)
+				EXP2 = BitConverter.GetBytes(0)
 				EXP3 = BitConverter.GetBytes(0)
 			Case 2
 				'01000-02199 is Level 2
@@ -283,55 +277,64 @@ Public Class Exp
 				EXP3 = BitConverter.GetBytes(101000)
 		End Select
 
-        'Expermential Edit.  Should pass future checks?
-        'Area 0 Exp
-        'Exit Sub
-        WholeFile(&H80) = EXP1(0)
-        WholeFile(&H81) = EXP1(1)
-        If frmMain.numLevel.Value > 10 Then
-            WholeFile(&H113) = EXP2(0)
-            WholeFile(&H114) = EXP2(1)
-            If frmMain.numLevel.Value > 15 Then
-                WholeFile(&H118) = EXP3(0)
-                WholeFile(&H119) = EXP3(1)
-                WholeFile(&H11A) = EXP3(2)
-                'MessageBox.Show("Area0")
-            End If
-        Else
-            WholeFile(&H113) = &H0
-            WholeFile(&H114) = &H0
-            WholeFile(&H118) = &H0
-            WholeFile(&H119) = &H0
-            WholeFile(&H11A) = &H0
-        End If
+		' Region 0
+		WriteExpToRegion(
+			exp1Offset:=&H80,
+			exp2Offset:=&H113,
+			exp3Offset:=&H118,
+			EXP1:=EXP1,
+			EXP2:=EXP2,
+			EXP3:=EXP3
+		)
 
-        'MessageBox.Show("EXP0: " & EXP1 + EXP2 + EXP3
-        'MessageBox.Show("EXP1: " & EXPArea1Value + EXPArea1Offset2D3Value + EXPArea1Offset2D8Value)
-        'Area 1 EXP
-        WholeFile(&H240) = EXP1(0)
-        WholeFile(&H241) = EXP1(1)
-        If frmMain.numLevel.Value > 10 Then
-            WholeFile(&H2D3) = EXP2(0)
-            WholeFile(&H2D4) = EXP2(1)
-            If frmMain.numLevel.Value > 15 Then
-                WholeFile(&H2D8) = EXP3(0)
-                WholeFile(&H2D9) = EXP3(1)
-                WholeFile(&H2DA) = EXP3(2)
-            End If
-        Else
-            WholeFile(&H2D3) = &H0
-            WholeFile(&H2D4) = &H0
-            WholeFile(&H2D8) = &H0
-            WholeFile(&H2D9) = &H0
-            WholeFile(&H2DA) = &H0
-        End If
-		'If Area0 > Area1 Then
+		' Region 1
+		WriteExpToRegion(
+			exp1Offset:=&H240,
+			exp2Offset:=&H2D3,
+			exp3Offset:=&H2D8,
+			EXP1:=EXP1,
+			EXP2:=EXP2,
+			EXP3:=EXP3
+		)
+	End Sub
 
-		'ElseIf Area1 > Area0 Then
+	Private Shared Sub WriteExpToRegion(
+		ByVal exp1Offset As Integer,
+		ByVal exp2Offset As Integer,
+		ByVal exp3Offset As Integer,
+		ByVal EXP1 As Byte(),
+		ByVal EXP2 As Byte(),
+		ByVal EXP3 As Byte()
+	)
 
-		'ElseIf Area0 = Area1 Then
+		' Clear all EXP fields first.
+		WholeFile(exp1Offset) = &H0
+		WholeFile(exp1Offset + 1) = &H0
 
-		'End If
+		WholeFile(exp2Offset) = &H0
+		WholeFile(exp2Offset + 1) = &H0
+
+		WholeFile(exp3Offset) = &H0
+		WholeFile(exp3Offset + 1) = &H0
+		WholeFile(exp3Offset + 2) = &H0
+
+		' EXP1 is always used.
+		WholeFile(exp1Offset) = EXP1(0)
+		WholeFile(exp1Offset + 1) = EXP1(1)
+
+		' EXP2 only matters for level 11+.
+		If frmMain.numLevel.Value > 10 Then
+			WholeFile(exp2Offset) = EXP2(0)
+			WholeFile(exp2Offset + 1) = EXP2(1)
+		End If
+
+		' EXP3 only matters for level 16+.
+		If frmMain.numLevel.Value > 15 Then
+			WholeFile(exp3Offset) = EXP3(0)
+			WholeFile(exp3Offset + 1) = EXP3(1)
+			WholeFile(exp3Offset + 2) = EXP3(2)
+		End If
+
 	End Sub
 End Class
 

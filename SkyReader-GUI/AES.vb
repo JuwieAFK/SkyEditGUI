@@ -58,12 +58,12 @@ Public Class AES
     '#TODO:
     'Get 16 Bytes read in to Byte array for Encryption/Decryption
 
-    Shared Sub GetKey(ByVal AreaKey As Byte)
+    Shared Sub GetKey(ByVal RegionKey As Byte)
         ReDim FullKey(85) 'Reset and don't preserve
         HeaderBytes.CopyTo(FullKey, 0)
         'MessageBox.Show(BitConverter.ToString(FullKey), "Header into FullKey")
-        FullKey(32) = AreaKey
-        'MessageBox.Show(BitConverter.ToString(FullKey), "Header and Area into FullKey")
+        FullKey(32) = RegionKey
+        'MessageBox.Show(BitConverter.ToString(FullKey), "Header and Region into FullKey")
         Magic.CopyTo(FullKey, 33)
 
         'FullKey now has the Correct Data.
