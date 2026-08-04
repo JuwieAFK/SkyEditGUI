@@ -10,7 +10,7 @@ End Class
 
 Public Module SkylandersLookupData
     Private Function E(VariantID As String, characterID As String, GroupIndex As Integer, ListIndex As Integer, groupName As String, entryType As String, figureName As String) As SkylandersLookupEntry
-        Return New SkylandersLookupEntry With {.VariantID = VariantID, .CharacterID = characterID, .GroupIndex = GroupIndex, .GroupName = groupName, .EntryType = entryType, .FigureName = figureName}
+        Return New SkylandersLookupEntry With {.VariantID = VariantID, .CharacterID = characterID, .GroupIndex = GroupIndex, .ListIndex = ListIndex, .GroupName = groupName, .EntryType = entryType, .FigureName = figureName}
     End Function
 
     Public ReadOnly Entries As New List(Of SkylandersLookupEntry) From {
