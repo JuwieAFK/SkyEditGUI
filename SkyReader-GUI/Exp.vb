@@ -162,7 +162,7 @@ Public Class Exp
 			Case 174300 To 197499
 				'Is Level 19
 				frmMain.numLevel.Value = 19
-			Case 197500
+			Case 197500 To 9999999
 				'Is Level 20
 				frmMain.numLevel.Value = 20
 		End Select
